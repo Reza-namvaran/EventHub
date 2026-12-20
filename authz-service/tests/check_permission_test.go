@@ -1,0 +1,76 @@
+package tests
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/Reza-namvaran/EventHub/authz-service/authz-service/internal/application/usecases"
+	"github.com/Reza-namvaran/EventHub/authz-service/authz-service/internal/domain/entities"
+)
+
+type MockAuthorizationRepo struct {
+	HasPermissionResult bool
+	Err                 error
+}
+
+func (m *MockAuthorizationRepo) HasPermission(
+	userID string,
+	permission entities.Permission,
+) (bool, error) {
+	return m.HasPermissionResult, m.Err
+}
+
+func TestCheckPermissionUseCase(t *testing.T) {
+	repoError := errors.New("repository error")
+
+	tests := []struct {
+		name    string
+		repo    *MockAuthorizationRepo
+		want    bool
+		wantErr bool
+	}{
+		{
+			name: "permission granted",
+			repo: &MockAuthorizationRepo{
+				HasPermissionResult: true,
+			},
+			want: true,
+		},
+		{
+			name: "permission denied",
+			repo: &MockAuthorizationRepo{
+				HasPermissionResult: false,
+			},
+			want: false,
+		},
+		{
+			name: "repository error",
+			repo: &MockAuthorizationRepo{
+				Err: repoError,
+			},
+			want:    false,
+			wantErr: true,
+		},
+	}
+
+	permission := entities.Permission{
+		Resource: "event",
+		Action:   "create",
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			useCase := usecases.NewCheckPermissionUseCase(tt.repo)
+
+			got, err := useCase.Execute("user-123", permission)
+
+			if (err != nil) != tt.wantErr {
+				t.Errorf("Execute() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if got != tt.want {
+				t.Errorf("Execute() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

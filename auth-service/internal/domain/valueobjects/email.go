@@ -26,7 +26,7 @@ func NewEmail(raw string) (Email, error) {
 }
 
 func (e Email) String() string {
-	return e.value 
+	return e.value
 }
 
 func (e Email) IsZero() bool {

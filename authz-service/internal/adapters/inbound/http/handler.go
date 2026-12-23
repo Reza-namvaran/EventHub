@@ -5,9 +5,9 @@ import (
 	"net/http"
 )
 
-type Handler struct {}
+type Handler struct{}
 
-func NewHandler () *Handler {
+func NewHandler() *Handler {
 	return &Handler{}
 }
 

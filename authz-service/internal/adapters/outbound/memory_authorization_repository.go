@@ -1,7 +1,7 @@
 package outbound
 
 import (
-	"github.com/Reza-namvaran/EventHub/authz-service/authz-service/internal/domain/entities"
+	"github.com/Reza-namvaran/EventHub/authz-service/internal/domain/entities"
 )
 
 type MemoryAuthorizationRepo struct {

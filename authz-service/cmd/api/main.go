@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/http"
 
-	httpAdapter "github.com/Reza-namvaran/EventHub/authz-service/authz-service/internal/adapters/inbound/http"
+	httpAdapter "github.com/Reza-namvaran/EventHub/authz-service/internal/adapters/inbound/http"
 )
 
 func main() {

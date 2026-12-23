@@ -35,6 +35,7 @@ authz-service/
 │       ├── config/
 │       └── server/
 ├── README.md
+├── go.mod
 └── tests/
     └── check_permission_test.go
 ```

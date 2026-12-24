@@ -1,6 +1,8 @@
 package usecases
 
 import (
+	"context"
+
 	"github.com/Reza-namvaran/EventHub/authz-service/internal/application/ports/outbound"
 	"github.com/Reza-namvaran/EventHub/authz-service/internal/domain/entities"
 )
@@ -13,6 +15,6 @@ func NewCheckPermissionUseCase(repo outbound.AuthorizationRepo) *CheckPermission
 	return &CheckPermissionUseCase{repo: repo}
 }
 
-func (uc *CheckPermissionUseCase) Execute(userID string, permission entities.Permission) (bool, error) {
-	return uc.repo.HasPermission(userID, permission)
+func (uc *CheckPermissionUseCase) Execute(ctx context.Context, userID, OrganizationID string, permission entities.Permission) (bool, error) {
+	return uc.repo.HasPermission(ctx, userID, OrganizationID, permission)
 }

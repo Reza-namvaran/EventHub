@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -13,8 +14,8 @@ type MockAuthorizationRepo struct {
 	Err                 error
 }
 
-func (m *MockAuthorizationRepo) HasPermission(
-	userID string,
+func (m *MockAuthorizationRepo) HasPermission(ctx context.Context,
+	userID, organizationID string,
 	permission entities.Permission,
 ) (bool, error) {
 	return m.HasPermissionResult, m.Err
@@ -52,6 +53,7 @@ func TestCheckPermissionUseCase(t *testing.T) {
 			wantErr: true,
 		},
 	}
+	ctx := context.Background()
 
 	permission := entities.Permission{
 		Resource: "event",
@@ -62,7 +64,7 @@ func TestCheckPermissionUseCase(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			useCase := usecases.NewCheckPermissionUseCase(tt.repo)
 
-			got, err := useCase.Execute("user-123", permission)
+			got, err := useCase.Execute(ctx, "user-123", "org-123", permission)
 
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Execute() error = %v, wantErr %v", err, tt.wantErr)

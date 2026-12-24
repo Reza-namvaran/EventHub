@@ -1,23 +1,37 @@
 package main
 
 import (
-	"log"
-	"net/http"
+	"context"
+	"fmt"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
 
 	httpAdapter "github.com/Reza-namvaran/EventHub/authz-service/internal/adapters/inbound/http"
+	"github.com/Reza-namvaran/EventHub/authz-service/internal/infrastructure/config"
+	"github.com/Reza-namvaran/EventHub/authz-service/internal/infrastructure/server"
 )
 
 func main() {
-	handler := httpAdapter.NewHandler()
+	if err := run(); err != nil {
+		slog.Error("service stopped", "error", err)
+		os.Exit(1)
+	}
+}
 
-	server := &http.Server{
-		Addr:    ":8080",
-		Handler: handler.Routes(),
+func run() error {
+	cfg, err := config.Load()
+	if err != nil {
+		return fmt.Errorf("load config: %w", err)
 	}
 
-	log.Println("Authorization service is running on :8080")
+	log := slog.Default()
 
-	if err := server.ListenAndServe(); err != nil {
-		log.Fatal(err)
-	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	srv := server.New(":"+cfg.HTTPPort, httpAdapter.NewHandler().Routes(), cfg.ShutdownTimeout, log)
+
+	return srv.Run(ctx)
 }

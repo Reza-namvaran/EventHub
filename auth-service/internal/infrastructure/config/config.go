@@ -17,6 +17,9 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, fmt.Errorf("invalid SHUTDOWN_TIMEOUT: %w", err)
 	}
+	if timeout <= 0 {
+		return Config{}, fmt.Errorf("invalid SHUTDOWN_TIMEOUT: must be greater than zero, got %s", timeout)
+	}
 	return Config{
 		Env:             getenv("APP_ENV", "development"),
 		Port:            getenv("PORT", "8080"),

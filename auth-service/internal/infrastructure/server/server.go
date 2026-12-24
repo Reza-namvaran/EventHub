@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/infrastructure/config"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/infrastructure/config"
 )
 
 type Server struct {

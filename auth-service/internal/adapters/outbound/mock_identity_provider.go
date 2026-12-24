@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	port "github.com/Reza-Namvaran/EventHub/auth-service/internal/application/ports/outbound"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/entities"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/valueobjects"
+	port "github.com/Reza-namvaran/EventHub/auth-service/internal/application/ports/outbound"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/entities"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/valueobjects"
 )
 
 var _ port.IdentityProvider = (*MockIdentityProvider)(nil)
@@ -87,7 +87,7 @@ func (m *MockIdentityProvider) Authenticate(ctx context.Context, email valueobje
 	m.tokens[access] = entities.TokenClaims{
 		UserID:    u.user.ID,
 		Email:     u.user.Email,
-		Roles:     append([]valueobjects.Role(nil), u.user.Roles...), // کپی
+		Roles:     append([]valueobjects.Role(nil), u.user.Roles...),
 		ExpiresAt: expiresAt,
 	}
 

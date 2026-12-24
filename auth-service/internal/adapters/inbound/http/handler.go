@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	nethttp "net/http"
 
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/application/usecases"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/application/usecases"
 )
 
 type Handler struct {

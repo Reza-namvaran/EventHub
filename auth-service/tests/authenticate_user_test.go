@@ -5,11 +5,11 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/adapters/outbound"
-	port "github.com/Reza-Namvaran/EventHub/auth-service/internal/application/ports/outbound"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/application/usecases"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/entities"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/valueobjects"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/adapters/outbound"
+	port "github.com/Reza-namvaran/EventHub/auth-service/internal/application/ports/outbound"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/application/usecases"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/entities"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/valueobjects"
 )
 
 func TestAuthenticateUser(t *testing.T) {

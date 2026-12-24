@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	port "github.com/Reza-Namvaran/EventHub/auth-service/internal/application/ports/outbound"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/entities"
+	port "github.com/Reza-namvaran/EventHub/auth-service/internal/application/ports/outbound"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/entities"
 )
 
 type ValidateToken struct {

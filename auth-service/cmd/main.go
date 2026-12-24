@@ -7,11 +7,12 @@ import (
 	"os/signal"
 	"syscall"
 
-	httpadapter "github.com/Reza-Namvaran/EventHub/auth-service/internal/adapters/inbound/http"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/adapters/outbound"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/application/usecases"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/infrastructure/config"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/infrastructure/server"
+	httpadapter "github.com/Reza-namvaran/EventHub/auth-service/internal/adapters/inbound/http"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/adapters/outbound"
+	port "github.com/Reza-namvaran/EventHub/auth-service/internal/application/ports/outbound"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/application/usecases"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/infrastructure/config"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/infrastructure/server"
 )
 
 func main() {
@@ -27,8 +28,10 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-
-	idp := outbound.NewMockIdentityProvider(nil)
+	var idp port.IdentityProvider
+	if cfg.Env == "development" {
+		idp = outbound.NewMockIdentityProvider(nil)
+	}
 	authenticate := usecases.NewAuthenticateUser(idp)
 	validate := usecases.NewValidateToken(idp)
 	handler := httpadapter.NewHandler(authenticate, validate, log)

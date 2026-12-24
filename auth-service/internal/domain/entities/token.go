@@ -3,7 +3,7 @@ package entities
 import (
 	"time"
 
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/valueobjects"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/valueobjects"
 )
 
 type TokenPair struct {

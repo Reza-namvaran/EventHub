@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	port "github.com/Reza-Namvaran/EventHub/auth-service/internal/application/ports/outbound"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/entities"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/valueobjects"
+	port "github.com/Reza-namvaran/EventHub/auth-service/internal/application/ports/outbound"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/entities"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/valueobjects"
 )
 
 type AuthenticateUserInput struct {

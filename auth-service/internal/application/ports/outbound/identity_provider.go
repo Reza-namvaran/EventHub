@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/entities"
-	"github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/valueobjects"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/entities"
+	"github.com/Reza-namvaran/EventHub/auth-service/internal/domain/valueobjects"
 )
 
 var (

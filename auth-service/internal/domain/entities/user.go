@@ -1,6 +1,6 @@
 package entities
 
-import "github.com/Reza-Namvaran/EventHub/auth-service/internal/domain/valueobjects"
+import "github.com/Reza-namvaran/EventHub/auth-service/internal/domain/valueobjects"
 
 type User struct {
 	ID            string

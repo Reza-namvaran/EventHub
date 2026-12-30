@@ -97,7 +97,6 @@ def cover():
   <div class="band">
     <p class="sub">Internet Engineering · Project Phase 2</p>
     <h1>EventHub<br>Database Design and Implementation</h1>
-    <p class="sub">Database-first PostgreSQL design for a microservice, hexagonal event management and ticketing platform</p>
   </div>
   <table class="meta">
     <tr><td>University</td><td>Bu-Ali Sina University</td></tr>

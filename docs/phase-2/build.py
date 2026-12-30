@@ -411,7 +411,7 @@ func (r *TicketingRepository) Reserve(ctx context.Context,
 ADMIT_SQL = """
 UPDATE ticketing.tickets
    SET status = 'checked_in', checked_in_at = now()
- WHERE id = $1 AND event_id = $2 AND status = 'valid'
+ WHERE id = $1 AND event_id = $2 AND organization_id = $4 AND status = 'valid'
    AND ($3::bytea IS NULL OR qr_nonce = $3)
 RETURNING holder_name, checked_in_at, ticket_type_id;
 """
@@ -486,7 +486,9 @@ constraint on the table is a second line of defence.</p>
 {code(RESERVE_GO)}
 <h3>6.2 Checking in at the door</h3>
 <p>A ticket moves from {c("valid")} to {c("checked_in")} exactly once. The QR nonce must match, so an old screenshot of a reissued
-ticket is rejected. A second scan updates nothing and is recorded as <i>already used</i>.</p>
+ticket is rejected. A second scan updates nothing and is recorded as <i>already used</i>. The scan runs with the
+organisation's scope only, and every lookup filters on {c("organization_id")}, so a scanner can never admit a ticket that belongs
+to another organisation, not even one they hold themselves.</p>
 {code(ADMIT_SQL)}
 <h3>6.3 Searching events</h3>
 <p>One static query serves every combination of filters: an empty parameter switches its filter off. Paging uses the last
@@ -554,12 +556,14 @@ def running():
 {code('''docker compose up -d        # PostgreSQL 18 on 127.0.0.1:55432, creates the six databases''')}
 <h3>9.2 Apply a service's migrations</h3>
 {code('''cd ticketing-service
-DATABASE_URL='postgres://postgres:pw@localhost:55432/ticketing_db?sslmode=disable' go run ./cmd/migrate''')}
+export DATABASE_URL='postgres://postgres:pw@localhost:55432/ticketing_db?sslmode=disable'
+go run ./cmd/migrate''')}
 <h3>9.3 Run the integration tests</h3>
 <p>Each service has tests in {c("tests/")} that create a fresh database, apply the migrations and exercise the repository through its
 port. They are skipped unless {c("EVENTHUB_TEST_PG")} is set.</p>
 {code('''cd ticketing-service
-EVENTHUB_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode=disable' go test ./tests -v''')}
+export EVENTHUB_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode=disable'
+go test ./tests -v''')}
 <p>What the tests cover, by service:</p>
 {table(["Service", "Behaviour tested"], [
     ("ticketing", "30 concurrent buyers race for 8 VIP seats and exactly 8 win; event-wide capacity; free registration is idempotent with no duplicates; unpaid holds expire and return stock; per-user limit; paid confirmation from a payment event; check-in; dashboard, attendee list and CSV export; least privilege"),
@@ -569,6 +573,18 @@ EVENTHUB_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode=disabl
     ("auth", "Profile created and updated from Keycloak, optimistic locking, email verification, platform roles, consent records"),
     ("notification", "Preferences (security messages cannot be switched off), queue claiming, failures and retries, bounced addresses suppressed, in-app inbox"),
 ])}
+<h3>9.4 Results</h3>
+<p>On 30/12/2026 all six suites passed against PostgreSQL 18.7 in Docker, with no tests skipped. The ticketing and payment suites,
+which contain the concurrency races, also passed five runs in a row with Go's race detector ({c("go test -count=5 -race")}).</p>
+<p>The first run found three defects, which were fixed before this report was finalised:</p>
+<ul>
+<li><b>Check-in scope:</b> door scans passed the scanner's user ID to row-level security, so staff could find their own ticket while
+scanning for another organisation. Check-in now acts for the organisation only and filters every lookup by {c("organization_id")}.</li>
+<li><b>Parameter types:</b> two queries used one parameter both as an enum value and in a text comparison, which PostgreSQL rejects.
+Explicit casts fixed them.</li>
+<li><b>Typo-tolerant suggestions:</b> the query compared the input with the whole title, so a typo such as <i>golng</i> scored too low
+to match. It now uses {c("word_similarity")}, which compares with the closest word.</li>
+</ul>
 </section>"""
 
 

@@ -75,6 +75,8 @@ figcaption { font-size: 8.8pt; color: #5b6b7a; margin-top: 4pt; text-align: cent
 .cover .band h1 { color: #fff; font-size: 30pt; margin: 0 0 6pt; }
 .cover .band .sub { font-size: 14pt; color: #c7d9e8; margin: 0; }
 .cover .meta { font-size: 10.5pt; }
+a { color: #1f4e79; text-decoration: underline; word-break: break-all; }
+.repo { padding: 6pt 10pt; background: #eef3f8; border-left: 3pt solid #2f5f8a; }
 .cover .meta td { border: none; padding: 3pt 10pt 3pt 0; background: none !important; }
 .cover .meta td:first-child { color: #5b6b7a; width: 34mm; }
 .toc { columns: 1; font-size: 10.5pt; }
@@ -101,10 +103,10 @@ def cover():
     <tr><td>University</td><td>Bu-Ali Sina University</td></tr>
     <tr><td>Team</td><td>Reza Namvaran, Mahdi Sadeghi, Mahdi Koushanmehr</td></tr>
     <tr><td>Interns</td><td>Noora Panahi, Taha Sadeghi, Mohammad Amin Torkaman, Amir Nikan Majidi</td></tr>
-    <tr><td>Repository</td><td>github.com/Reza-namvaran/EventHub, branch {c("feat/database")}</td></tr>
+    <tr><td>Repository</td><td><a href="https://github.com/Reza-namvaran/EventHub">https://github.com/Reza-namvaran/EventHub</a></td></tr>
     <tr><td>Approach</td><td>Database-first: hand-written SQL migrations, SQL queries run from Go with pgx (no ORM)</td></tr>
     <tr><td>Database</td><td>PostgreSQL 18, one database per microservice</td></tr>
-    <tr><td>Date</td><td>24/12/2026</td></tr>
+    <tr><td>Date</td><td>30/12/2026</td></tr>
   </table>
 </div>"""
 
@@ -140,6 +142,7 @@ check in with a QR code. This phase delivers its database layer.</p>
  <div class="kpi"><b>0</b><span>ORMs: every query is hand-written SQL run with pgx</span></div>
  <div class="kpi"><b>0</b><span>foreign keys across services: they share data only through events</span></div>
 </div>
+<p class="repo">Source code: <a href="https://github.com/Reza-namvaran/EventHub">https://github.com/Reza-namvaran/EventHub</a></p>
 <p>We chose the <b>database-first</b> approach. For each service the repository contains:</p>
 <ul>
 <li><b>SQL scripts</b> that create the tables: {c("<service>/migrations/0001_common.sql")} and {c("0002_<service>.sql")};</li>
@@ -613,6 +616,7 @@ Inside every <name>-service/:
 """
     return f"""
 <section class="flow"><h2>Appendix: repository map</h2>
+<p>Every path below is relative to <a href="https://github.com/Reza-namvaran/EventHub">https://github.com/Reza-namvaran/EventHub</a>.</p>
 {code(tree)}
 </section>"""
 

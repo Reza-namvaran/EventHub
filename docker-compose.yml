@@ -1,0 +1,27 @@
+# Local development database for EventHub.
+# Start:  docker compose up -d
+# Stop:   docker compose down        (add -v to also delete the data volume)
+#
+# In production each service database runs as its own HA cluster
+# (see docs/database/README.md); locally one server hosts all six.
+services:
+  postgres:
+    image: postgres:18
+    container_name: eventhub-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: pw          # local development only
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:55432:5432"       # loopback only: not reachable from the network
+    volumes:
+      - eventhub-pgdata:/var/lib/postgresql
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro   # creates the six service databases
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  eventhub-pgdata:

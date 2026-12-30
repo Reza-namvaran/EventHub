@@ -32,3 +32,9 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Phase 2 report: build scripts and outputs stay local, only the PDF and SVG diagrams are tracked
+docs/phase-2/*.py
+docs/phase-2/__pycache__/
+docs/phase-2/*.html
+.DS_Store

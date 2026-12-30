@@ -166,10 +166,10 @@ func (r *EventRepository) transition(ctx context.Context, orgID, id, by uuid.UUI
 
 		e, err = scanEvent(tx.QueryRow(ctx, `
 			UPDATE event.events
-			   SET status       = $3,
-			       published_at = CASE WHEN $3 = 'published' THEN coalesce(published_at, now()) ELSE published_at END,
-			       cancelled_at = CASE WHEN $3 = 'cancelled' THEN now() ELSE cancelled_at END,
-			       cancellation_reason = CASE WHEN $3 = 'cancelled' THEN $4 ELSE cancellation_reason END
+			   SET status       = $3::event.event_status,
+			       published_at = CASE WHEN $3::event.event_status = 'published' THEN coalesce(published_at, now()) ELSE published_at END,
+			       cancelled_at = CASE WHEN $3::event.event_status = 'cancelled' THEN now() ELSE cancelled_at END,
+			       cancellation_reason = CASE WHEN $3::event.event_status = 'cancelled' THEN $4 ELSE cancellation_reason END
 			 WHERE id = $1 AND organization_id = $2
 			RETURNING `+eventColumns, id, orgID, string(to), reason))
 		if err != nil {
@@ -296,12 +296,15 @@ func (r *EventRepository) Search(ctx context.Context, f entities.SearchFilter) (
 // Suggest powers type-ahead: up to 3 upcoming public events. Substring match
 // and trigram similarity both use the GIN trigram index, and similarity also
 // forgives typos ("golng" finds "Golang").
+// word_similarity compares the input with the closest word in the title, so a
+// typo such as "golng" matches "Golang Hamedan Meetup" (0.5) while unrelated
+// words score 0. Plain similarity (%) compares with the whole title and misses it.
 const suggestSQL = `
 SELECT slug, title, starts_at
   FROM event.events
  WHERE status = 'published' AND visibility = 'public' AND deleted_at IS NULL AND ends_at > now()
-   AND (title ILIKE ('%' || $1 || '%') OR title % $2)
- ORDER BY (title ILIKE ($1 || '%')) DESC, similarity(title, $2) DESC, starts_at
+   AND (title ILIKE ('%' || $1 || '%') OR word_similarity($2, title) >= 0.4)
+ ORDER BY (title ILIKE ($1 || '%')) DESC, word_similarity($2, title) DESC, starts_at
  LIMIT 3`
 
 func (r *EventRepository) Suggest(ctx context.Context, prefix string) ([]entities.Suggestion, error) {

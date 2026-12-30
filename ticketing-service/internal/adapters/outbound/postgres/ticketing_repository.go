@@ -695,13 +695,16 @@ func (r *TicketingRepository) FailPayment(ctx context.Context, messageID string,
 const admitSQL = `
 UPDATE ticketing.tickets
    SET status = 'checked_in', checked_in_at = now()
- WHERE id = $1 AND event_id = $2 AND status = 'valid'
+ WHERE id = $1 AND event_id = $2 AND organization_id = $4 AND status = 'valid'
    AND ($3::bytea IS NULL OR qr_nonce = $3)
 RETURNING holder_name, checked_in_at, ticket_type_id`
 
 func (r *TicketingRepository) CheckIn(ctx context.Context, req entities.CheckInRequest) (entities.CheckInOutcome, error) {
 	var out entities.CheckInOutcome
-	err := WithTx(ctx, r.pool, Scope{OrgID: req.OrganizationID, UserID: req.ScannedBy}, func(tx pgx.Tx) error {
+	// The gate acts for the organisation only. Passing the scanner's user ID
+	// would let RLS's "holders see their own tickets" rule match at the door,
+	// so staff could find their own ticket while scanning for another organisation.
+	err := WithTx(ctx, r.pool, Scope{OrgID: req.OrganizationID}, func(tx pgx.Tx) error {
 		// Offline device re-sending a batch: answer with the original result.
 		var prevTicket *uuid.UUID
 		err := tx.QueryRow(ctx, `
@@ -747,7 +750,7 @@ func (r *TicketingRepository) evaluateScan(ctx context.Context, tx pgx.Tx, req e
 		}
 		ticketID, nonce = tid, n
 	} else {
-		if err := tx.QueryRow(ctx, `SELECT id FROM ticketing.tickets WHERE code = upper($1)`, req.Code).Scan(&ticketID); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT id FROM ticketing.tickets WHERE code = upper($1) AND organization_id = $2`, req.Code, req.OrganizationID).Scan(&ticketID); err != nil {
 			out.Result = entities.ScanUnknownTicket // also when RLS hides another organisation's ticket
 			return out
 		}
@@ -764,7 +767,7 @@ func (r *TicketingRepository) evaluateScan(ctx context.Context, tx pgx.Tx, req e
 	// The atomic admission: exactly one concurrent scan can turn 'valid' into 'checked_in'.
 	var typeID uuid.UUID
 	var at time.Time
-	err := tx.QueryRow(ctx, admitSQL, ticketID, req.EventID, nonce).Scan(&out.HolderName, &at, &typeID)
+	err := tx.QueryRow(ctx, admitSQL, ticketID, req.EventID, nonce, req.OrganizationID).Scan(&out.HolderName, &at, &typeID)
 	if err == nil {
 		out.Result, out.CheckedInAt = entities.ScanAdmitted, &at
 		_ = tx.QueryRow(ctx, `SELECT name FROM ticketing.ticket_types WHERE id = $1`, typeID).Scan(&out.TicketTypeName)
@@ -777,7 +780,8 @@ func (r *TicketingRepository) evaluateScan(ctx context.Context, tx pgx.Tx, req e
 	var storedNonce []byte
 	var firstAt *time.Time
 	if err := tx.QueryRow(ctx, `
-		SELECT event_id, status, qr_nonce, checked_in_at, holder_name FROM ticketing.tickets WHERE id = $1`, ticketID).
+		SELECT event_id, status, qr_nonce, checked_in_at, holder_name FROM ticketing.tickets
+		 WHERE id = $1 AND organization_id = $2`, ticketID, req.OrganizationID).
 		Scan(&eventID, &status, &storedNonce, &firstAt, &out.HolderName); err != nil {
 		out.Result, out.TicketID = entities.ScanUnknownTicket, nil
 		return out

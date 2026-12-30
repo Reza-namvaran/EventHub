@@ -115,8 +115,8 @@ func (r *NotificationRepository) MarkFailed(ctx context.Context, d entities.Deli
 	}
 	_, err := r.pool.Exec(ctx, `
 		UPDATE notification.notifications
-		   SET status = $3, last_error = left($4, 1000),
-		       next_attempt_at = CASE WHEN $3 = 'failed' THEN now() + make_interval(secs => $5) END
+		   SET status = $3::notification.delivery_status, last_error = left($4, 1000),
+		       next_attempt_at = CASE WHEN $3::notification.delivery_status = 'failed' THEN now() + make_interval(secs => $5) END
 		 WHERE id = $1 AND created_at = $2`, d.ID, d.CreatedAt, status, errMsg, backoff.Seconds())
 	return Translate(err)
 }
